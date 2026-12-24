@@ -44,4 +44,4 @@ def chat(request: ChatRequest):
         raise HTTPException(status_code=502, detail = "The AI is not available, try again")
     for step in reply.steps:
         history.append(step.model_dump())
-        return {"reply": reply.output_text, "pages": len(history)}
+    return {"reply": reply.output_text, "pages": len(history)}
