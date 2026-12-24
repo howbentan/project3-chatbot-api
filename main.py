@@ -1,0 +1,47 @@
+import secrets
+
+from dotenv import load_dotenv
+from google import genai
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+
+load_dotenv()
+client = genai.Client()
+app = FastAPI()
+
+histories = {}
+class ChatRequest(BaseModel):
+    user: str
+    message:str
+
+@app.get("/")
+def home():
+    return {"message": "Bomboclaat! The gym is open now."}
+
+@app.get("/start")
+def start():
+    user = secrets.token_urlsafe(16)
+    histories[user] = []
+    return {"user": user}
+
+@app.post("/chat")
+def chat(request: ChatRequest):
+    user = request.user
+    message = request.message
+    if user not in histories:
+        raise HTTPException(status_code = 404, detail = "Visit /start first")
+    history = histories[user]
+    history.append({"type": "user_input","content":[{"type":"text","text":message}]})
+    try:
+        reply = client.interactions.create(
+            model = "gemini-3.5-flash-lite",
+            input = history,
+            store = False,
+    )
+    except Exception as error:
+        print(f"Gemini failed: {error}")
+        history.pop()
+        raise HTTPException(status_code=502, detail = "The AI is not available, try again")
+    for step in reply.steps:
+        history.append(step.model_dump())
+        return {"reply": reply.output_text, "pages": len(history)}
