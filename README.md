@@ -1,8 +1,17 @@
 ## 1. What It Is
-This is a chatbot that allows me to use it from the web on my phone even though it is launched from my desktop. 
+This is a chatbot that allows me to use it from the web and it is ran on Render. 
 ## 2. How to Run It
 /start in the domain itself gives you a generic ID. we have used POST method here so that no user can copy other user's id from the address itself. /chat allows us to talk to the Gemini model that has been called in each request. Each person gets its own notebook through the secrets keyword, in which it generates a 16 number random token that is different for each user. 
+
+## 2A: Create .env file
+.env file would contain the AI API key. 
+
+## 2B: Run Commands
+ docker build -t chatbot-api .  
+ docker run --rm -p 8000:8000 --env-file .env chatbot-api
+then open http://127.0.0.1.8000/docs
+
 ## 3. Decisions I Made
-We used POST here so that no user can copy from other user's ID to access their chat history. In a real example, if the chatbot were to be accessed by different people giving different answers to the same question, which one should it get? Therefore, Each user should be equipped with their own chatbot with their own history. The random codes is purposed so that it can be copied by each respective user instead of being shown on the address itself, preventing it from being copied by other people. GET is essentially writing on a postcard, where it is viewable by everyone else. As for POST, it shows HTTP 1/1 instead of the whole address, therefore it is much more safer and would be used as the deafult method. rqeuirements.txt is copied first when running the dockerfile due to the fact that it is last in first out. Requirements.txt are usually not the ones who would be changed every single time since it only lists out the specifications, as for main.py. routine and regular changes are done to it. Also, it is for caching purposes. Requirements.txt is essentialy a finished file that can be called anytime instead of being built and retrieved new every single time. 
+we used secrets here, that creats a long random code. For the purpose of saving histories in chat, we created a histories dictionary, which is essentially a notebook that contains past chat histories of all users. The random code is purposed to avoid people from guessing, WE used POST here to keep the code out of the address, so it is harder for other people to copy the address here. requiements.txt goes in first due to the fact that whena  line changes, Docker will redo that line and everything after it. Since requirements.txt is only purposed to specify the specifications of the files, it would not need changes regularly. therefore, the slwo install goes before main.py. It also included 2 message limits accumulated across users, so they may not create new accounts to access the model infinitely.
 ## 4. What it cannot do yet.
 There is no notebook reset, no login page and no limit on how many messages can be sent by a single perosn. 
