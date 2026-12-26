@@ -34,7 +34,7 @@ def chat(request: ChatRequest): # It gets something called request, and it must 
     history = histories[user]
     if len(history) >= 30:
         raise HTTPException(status_code=429, detail = "Message limit reached") ## 429 stands for too many messages
-    if stats["messages"] >= 2:
+    if stats["messages"] >= 200:
         raise HTTPException(status_code = 429, detail = "The chatbot is resting, try later")
     stats["messages"] += 1
     history.append({"type": "user_input","content":[{"type":"text","text":message}]})
