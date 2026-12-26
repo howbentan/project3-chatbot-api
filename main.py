@@ -16,7 +16,7 @@ class ChatRequest(BaseModel):
 
 @app.get("/")
 def home():
-    return {"message": "Bomboclaat! The gym is open now."}
+    return {"message": "52 Bomboclaat chicken nuggets"}
 
 @app.get("/start")
 def start():
